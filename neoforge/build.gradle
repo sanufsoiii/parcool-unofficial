@@ -157,6 +157,7 @@ tasks.register('distJar', Jar) {
 	description = 'Assembles the distributable NeoForge jar (common + neoforge module).'
 
 	archiveClassifier = 'neoforge'
+	archiveFileName = "${project.release_version}-mc${project.minecraft_version}neoforge-${project.mod_version}.jar"
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
 	// zipTree, not a plain file copy, so the common code is expanded into the output jar.

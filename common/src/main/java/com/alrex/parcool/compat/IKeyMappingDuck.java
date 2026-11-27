@@ -11,4 +11,11 @@ import com.mojang.blaze3d.platform.InputConstants;
  */
 public interface IKeyMappingDuck {
     InputConstants.Key parcool$getKey();
+
+    /**
+     * Adds one click to this mapping. Used by the Fabric shim that reproduces NeoForge's
+     * multi-mapping key table: vanilla's {@code KeyMapping#click} only reaches the single mapping
+     * stored in {@code MAP}, so every other mapping bound to the same physical key lost its click.
+     */
+    void parcool$incrementClickCount();
 }

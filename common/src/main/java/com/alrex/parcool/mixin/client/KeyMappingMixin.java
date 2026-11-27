@@ -4,11 +4,14 @@ import com.alrex.parcool.platform.PlatformServices;
 import com.alrex.parcool.compat.IKeyMappingDuck;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.Map;
 
 /** Implements {@link IKeyMappingDuck} by shadowing {@code KeyMapping#key}. */
 @Mixin(KeyMapping.class)
@@ -17,9 +20,58 @@ public abstract class KeyMappingMixin implements IKeyMappingDuck {
     @Shadow
     private InputConstants.Key key;
 
+    @Shadow
+    private int clickCount;
+
+    @Shadow
+    @Final
+    private static Map<String, KeyMapping> ALL;
+
     @Override
     public InputConstants.Key parcool$getKey() {
         return this.key;
+    }
+
+    @Override
+    public void parcool$incrementClickCount() {
+        this.clickCount++;
+    }
+
+    /*
+     * --------------------------------------------------------------------------------------------
+     * Fabric: make one physical key drive every mapping bound to it, like NeoForge does.
+     *
+     * Vanilla 1.21.1's KeyMapping.MAP is a Map<Key, KeyMapping>: set()/click() look the key up and
+     * only update the one mapping that won the slot. Registering ParCool's bindings therefore makes
+     * them steal the slot from key.use/key.jump/etc, and a binding added later in Controls can steal
+     * it from them again. Handing the slot back to vanilla (FabricClientKeyBindingHelper) repairs
+     * vanilla, but still only one binding per key ever sees set()/click().
+     *
+     * On NeoForge MAP is a KeyMappingLookup and the patched set()/click() already visit every
+     * mapping. These two injections reproduce exactly that behaviour when the loader has the vanilla
+     * single-owner table, and do nothing on NeoForge.
+     * -------------------------------------------------------------------------------------------- */
+
+    @Inject(method = "set", at = @At("HEAD"), cancellable = true)
+    private static void parcool$setEverySharedMapping(InputConstants.Key key, boolean down, CallbackInfo ci) {
+        if (!PlatformServices.get().hasSingleKeyMappingTable()) return;
+        for (KeyMapping mapping : ALL.values()) {
+            if (mapping != null && ((IKeyMappingDuck) mapping).parcool$getKey().equals(key)) {
+                mapping.setDown(down);
+            }
+        }
+        ci.cancel();
+    }
+
+    @Inject(method = "click", at = @At("HEAD"), cancellable = true)
+    private static void parcool$clickEverySharedMapping(InputConstants.Key key, CallbackInfo ci) {
+        if (!PlatformServices.get().hasSingleKeyMappingTable()) return;
+        for (KeyMapping mapping : ALL.values()) {
+            if (mapping != null && ((IKeyMappingDuck) mapping).parcool$getKey().equals(key)) {
+                ((IKeyMappingDuck) mapping).parcool$incrementClickCount();
+            }
+        }
+        ci.cancel();
     }
 
     /**

@@ -135,15 +135,24 @@ public class KeyBindings {
         return key.getValue() >= GLFW.GLFW_KEY_SPACE;
     }
 
+    /**
+     * Whether a ParCool binding is held.
+     *
+     * <p>The mapping's own state is checked first: on NeoForge it already accounts for the
+     * {@code KeyMappingLookup}, the conflict context and key modifiers, and on Fabric
+     * {@code KeyMappingMixin} mirrors every press/release to all mappings bound to the key. The raw
+     * window poll below is the fallback for the one case that still exists on Fabric - a mapping that
+     * never won/received the shared key before the mirror was installed - and for mappings whose
+     * state was changed programmatically without going through {@code KeyMapping#set}.
+     */
     public static boolean isDown(KeyMapping mapping) {
+        if (mapping.isDown()) return true;
         InputConstants.Key key = keyOf(mapping);
         long window = mc().getWindow().getWindow();
         return switch (key.getType()) {
             case KEYSYM -> isPollableKeysym(key) && InputConstants.isKeyDown(window, key.getValue());
             case MOUSE -> GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
-            // A raw scancode binding cannot be polled through the keycode API; fall back to the
-            // mapping's own state, which is correct as long as the key is not shared.
-            case SCANCODE -> mapping.isDown();
+            case SCANCODE -> false;
         };
     }
 
@@ -157,9 +166,12 @@ public class KeyBindings {
 	}
 
 	public static Boolean isKeyJumpDown() {
-		return mc().player != null
-				&& mc().player.input != null
-				&& mc().player.input.jumping;
+		if (mc().player == null || mc().player.input == null) return false;
+		// input.jumping is the vanilla-derived state (it is what the physics and Wall Run read).
+		// The raw fallback keeps jump-triggered actions alive if another mapping has taken the
+		// single Fabric key slot from key.jump, which would otherwise leave input.jumping false even
+		// though the player is holding the jump key.
+		return mc().player.input.jumping || isDown(options().keyJump);
 	}
 
 	public static KeyMapping getKeySneak() {
