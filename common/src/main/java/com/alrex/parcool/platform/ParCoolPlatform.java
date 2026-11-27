@@ -115,4 +115,14 @@ public interface ParCoolPlatform {
      */
     default void restoreVanillaBindings() {
     }
+
+    /**
+     * Whether {@code KeyMapping.MAP} keeps only one mapping per physical key (vanilla 1.21.1 /
+     * Fabric). When true, ParCool mirrors every press, release and click to all mappings bound to
+     * that key, reproducing NeoForge's {@code KeyMappingLookup} behaviour. See
+     * {@code mixin.client.KeyMappingMixin}.
+     */
+    default boolean hasSingleKeyMappingTable() {
+        return false;
+    }
 }

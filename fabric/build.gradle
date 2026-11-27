@@ -112,6 +112,7 @@ tasks.register('distJar', Jar) {
 	description = 'Assembles the distributable Fabric jar (common + fabric module).'
 
 	archiveClassifier = 'fabric'
+	archiveFileName = "${project.release_version}-mc${project.minecraft_version}fabric-${project.mod_version}.jar"
 	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
 	// The distributable is built from :common's remapJar output, NOT from architectury-plugin's

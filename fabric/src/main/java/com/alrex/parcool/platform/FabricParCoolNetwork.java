@@ -14,6 +14,9 @@ import java.util.Set;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
+import dev.architectury.platform.Platform;
+import dev.architectury.utils.Env;
+
 /**
  * Fabric network plumbing, built on {@link NetworkChannel}.
  *
@@ -55,7 +58,12 @@ public class FabricParCoolNetwork implements ParCoolNetwork {
         );
         String hash = UUID.nameUUIDFromBytes(payloadClass.getName().getBytes(StandardCharsets.UTF_8)).toString().replace("-", "");
         ResourceLocation packetId = ResourceLocation.parse(CHANNEL_ID + "/" + hash);
-        NetworkManager.registerS2CPayloadType(packetId);
+        // NetworkChannel registers the clientbound payload type only where a client exists. A dedicated
+        // server needs it registered by hand or it cannot send anything ("type is null" and the
+        // Limitation never syncs); doing it on the client as well throws "already registered" at startup.
+        if (Platform.getEnvironment() == Env.SERVER) {
+            NetworkManager.registerS2CPayloadType(packetId);
+        }
     }
 
     @Override
