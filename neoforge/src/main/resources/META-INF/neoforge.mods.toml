@@ -1,19 +1,17 @@
 modLoader = "javafml"
 loaderVersion = "[3,)"
 license = "LGPL-3.0"
-issueTrackerURL = "https://github.com/alRex-U/ParCool/issues"
+issueTrackerURL = "https://github.com/sanufsoiii/parcool-unofficial/issues"
 
 [[mods]]
 modId = "parcool"
 version = "${mod_version}"
-displayName = "ParCool!"
-displayURL = "https://www.curseforge.com/minecraft/mc-mods/parcool"
+displayName = "ParCool! (Unofficial Port)"
+displayURL = "https://github.com/sanufsoiii/parcool-unofficial"
 logoFile = "parcool_logo.png"
-authors = "alRex_U (original), ParCool Architectury API port"
-description = '''
-    This enable us act like parkour players.
-    Enjoy Minecraft with cool actions!
-'''
+authors = "sanufsoiii"
+credits = "alRex_U, ParCool Team (original mod)"
+description = '''Unofficial Architectury port of ParCool by alRex_U and the ParCool Team. Enables parkour actions in Minecraft. Licensed under LGPL-3.0; not affiliated with or endorsed by the original authors.'''
 
 [[mixins]]
 config = "parcool-common.mixins.json"

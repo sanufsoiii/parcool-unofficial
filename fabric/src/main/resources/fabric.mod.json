@@ -2,16 +2,18 @@
   "schemaVersion": 1,
   "id": "parcool",
   "version": "${version}",
-  "name": "ParCool!",
-  "description": "This enable us act like parkour players. Enjoy Minecraft with cool actions!",
+  "name": "ParCool! (Unofficial Port)",
+  "description": "Unofficial Architectury port of ParCool by alRex_U and the ParCool Team. Enables parkour actions in Minecraft. Licensed under LGPL-3.0; not affiliated with or endorsed by the original authors.",
   "authors": [
-    "alRex_U (original)",
-    "ParCool Architectury API port"
+    "sanufsoiii"
+  ],
+  "contributors": [
+    "alRex_U, ParCool Team (original mod)"
   ],
   "contact": {
-    "homepage": "https://www.curseforge.com/minecraft/mc-mods/parcool",
-    "sources": "https://github.com/alRex-U/ParCool",
-    "issues": "https://github.com/alRex-U/ParCool/issues"
+    "homepage": "https://github.com/sanufsoiii/parcool-unofficial",
+    "sources": "https://github.com/sanufsoiii/parcool-unofficial",
+    "issues": "https://github.com/sanufsoiii/parcool-unofficial/issues"
   },
   "license": "LGPL-3.0",
   "icon": "parcool_logo.png",
