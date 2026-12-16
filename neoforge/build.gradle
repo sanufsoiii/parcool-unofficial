@@ -133,6 +133,7 @@ processResources {
 	from(commonArtifactFile.map { zipTree(it) })
 	// neoforge.mods.toml points LicenseFile at the LGPL text, so it has to be inside the jar.
 	from(rootProject.file('LICENSE'))
+	from(rootProject.file('NOTICE_MODIFICATIONS.txt'))
 }
 
 processResources {
