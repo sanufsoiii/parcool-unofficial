@@ -31,3 +31,4 @@ run*/
 # Gradle wrapper / distribution
 !gradlew
 !gradlew.bat
+!NOTICE_MODIFICATIONS.txt
