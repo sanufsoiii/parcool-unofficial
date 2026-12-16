@@ -48,3 +48,4 @@ neoforge/build/libs/
 # the whole resource-reload noise, and are of no use to anyone reading the port.
 *.log
 *.txt
+!NOTICE_MODIFICATIONS.txt
