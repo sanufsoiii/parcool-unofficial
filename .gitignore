@@ -60,3 +60,4 @@ neoforge/build/libs/
 # path layout, the player name and the whole resource-reload noise, and are of no use to anyone
 # reading the port.
 *.txt
+!NOTICE_MODIFICATIONS.txt
