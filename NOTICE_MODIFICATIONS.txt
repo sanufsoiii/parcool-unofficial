@@ -1,0 +1,33 @@
+ParCool! (Unofficial Port) -- Modification Notice (LGPL-3.0 Section 5)
+======================================================================
+
+Original Work:
+  ParCool! (v3.4.3.3)
+  Copyright (c) alRex_U and the ParCool Team
+  Upstream repository: https://github.com/alRex-U/ParCool
+  Licensed under the GNU Lesser General Public License v3.0 (see LICENSE).
+
+Unofficial Port and Modifications:
+  Modified and ported by sanufsoiii (2026)
+  Corresponding Source Repository: https://github.com/sanufsoiii/parcool-unofficial
+  Issue Tracker: https://github.com/sanufsoiii/parcool-unofficial/issues
+
+  Prominent notice of modification per GNU LGPL v3.0 Section 5(a) and GPL v3.0 Section 5(a):
+  This software is a modified derivative of ParCool! by alRex_U and the ParCool Team,
+  re-architected and updated across 2026 to support multiple mod loaders and Minecraft
+  versions via Architectury API (Fabric, Forge, and NeoForge on Minecraft 1.20 through 1.21.11).
+
+  Summary of modifications:
+  - Restructured into common, fabric, forge, and neoforge Architectury modules.
+  - Replaced loader-specific networking, player capability/attachment storage,
+    configuration backend, events, and rendering hooks with cross-loader implementations.
+  - Updated codebase, mixins, data files, and pack metadata for Minecraft 1.20.x - 1.21.11.
+  - Updated mod metadata and manifests to identify this unofficial port and link to its
+    corresponding source repository and issue tracker.
+
+Assets and License:
+  All original textures, sounds, models, blockstates, and localization files originate from
+  ParCool! by alRex_U and the ParCool Team and are distributed under the project's
+  GNU Lesser General Public License v3.0 (see LICENSE).
+  This unofficial port remains licensed under GNU LGPL-3.0 and is not affiliated with or
+  endorsed by alRex_U or the ParCool Team.
