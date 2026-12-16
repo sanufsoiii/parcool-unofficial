@@ -158,6 +158,7 @@ processResources {
 	from(commonArtifactFile.map { zipTree(it) })
 	// The LGPL text ships inside the jar next to the sources.
 	from(rootProject.file('LICENSE'))
+	from(rootProject.file('NOTICE_MODIFICATIONS.txt'))
 }
 
 tasks.named('processResources') {

@@ -38,6 +38,7 @@ loom {
 processResources {
 	// mods.toml points LicenseFile at the LGPL text, so it has to be inside both jars.
 	from(rootProject.file('LICENSE'))
+	from(rootProject.file('NOTICE_MODIFICATIONS.txt'))
 }
 
 tasks.named('processResources') {
