@@ -3,19 +3,17 @@
 modLoader = "javafml"
 loaderVersion = "[46,)"
 license = "${mod_license}"
-issueTrackerURL = "https://github.com/alRex-U/ParCool/issues"
+issueTrackerURL = "https://github.com/sanufsoiii/parcool-unofficial/issues"
 
 [[mods]]
 modId = "${mod_id}"
 version = "${version}"
-displayName = "${mod_name}"
-displayURL = "https://www.curseforge.com/minecraft/mc-mods/parcool"
+displayName = "ParCool! (Unofficial Port)"
+displayURL = "https://github.com/sanufsoiii/parcool-unofficial"
 logoFile = "parcool_logo.png"
-authors = "${mod_authors}"
-description = '''
-    This enable us act like parkour players.
-    Enjoy Minecraft with cool actions!
-'''
+authors = "sanufsoiii"
+credits = "alRex_U, ParCool Team (original mod)"
+description = '''Unofficial Architectury port of ParCool by alRex_U and the ParCool Team. Enables parkour actions in Minecraft. Licensed under LGPL-3.0; not affiliated with or endorsed by the original authors.'''
 
 # No [[mixins]] section: Forge 1.20.x's ModFileParser has no concept of one (it arrives with
 # NeoForge 1.20.2 / Forge 1.20.2+). The config is announced the 1.20 way, through the jar
