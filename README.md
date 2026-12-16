@@ -99,5 +99,7 @@ Drop the matching jar into `mods/`:
 ParCool was created by **alRex_U** and is licensed under the
 **GNU Lesser General Public License v3.0** — the full text is in [LICENSE](LICENSE).
 
-The Architectury port keeps the same license, mod id, version and project links. Contributions to
-the port itself are welcome under the same terms.
+The unofficial Architectury port keeps the same LGPL-3.0 license and links to this repository for
+sources and issue reporting (see [NOTICE_MODIFICATIONS.txt](NOTICE_MODIFICATIONS.txt) for the
+LGPL-3.0 Section 5 modification notice and asset attribution). This port is not affiliated with
+or endorsed by alRex_U or the ParCool Team.
