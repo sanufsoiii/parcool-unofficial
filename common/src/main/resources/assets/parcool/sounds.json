@@ -173,44 +173,10 @@
       "minecraft:mob/sheep/shear"
     ]
   },
-  "zipline.ride": {
-    "subtitle": "parcool.sound.zipline.ride.subtitle",
-    "sounds": [
-      {
-        "name": "parcool:zipline_slide",
-        "volume": 1,
-        "stream": false
-      }
-    ]
-  },
   "parcool.enable": {
-    "subtitle": "parcool.sound.enable_parcool.subtitle",
-    "sounds": [
-      {
-        "name": "parcool:grabbing",
-        "volume": 0.5,
-        "pitch": 1.4
-      },
-      {
-        "name": "parcool:jumping",
-        "volume": 0.3,
-        "pitch": 1.6
-      }
-    ]
+    "subtitle": "parcool.sound.enable_parcool.subtitle"
   },
   "parcool.disable": {
-    "subtitle": "parcool.sound.disable_parcool.subtitle",
-    "sounds": [
-      {
-        "name": "parcool:grabbing",
-        "volume": 0.5,
-        "pitch": 0.7
-      },
-      {
-        "name": "parcool:landing",
-        "volume": 0.3,
-        "pitch": 0.6
-      }
-    ]
+    "subtitle": "parcool.sound.disable_parcool.subtitle"
   }
 }

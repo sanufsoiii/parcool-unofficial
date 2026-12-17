@@ -115,4 +115,8 @@ public interface ParCoolPlatform {
      */
     default void restoreVanillaBindings() {
     }
+
+    default boolean hasSingleKeyMappingTable() {
+        return false;
+    }
 }
