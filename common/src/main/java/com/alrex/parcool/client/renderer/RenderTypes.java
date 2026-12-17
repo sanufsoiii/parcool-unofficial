@@ -50,4 +50,10 @@ public class RenderTypes {
         RenderPipelines.PIPELINES_BY_LOCATION.put(pipeline.getLocation(), pipeline);
         return pipeline;
     }
+
+    public static void register() {
+        if (ZIPLINE_3D == null || ZIPLINE_2D == null) {
+            throw new IllegalStateException("ParCool render types were not created");
+        }
+    }
 }

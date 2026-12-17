@@ -7,6 +7,7 @@ import com.alrex.parcool.utilities.VectorUtil;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.resources.Identifier;
@@ -29,6 +30,31 @@ public class KeyBindings {
      * {@code Minecraft}'s constructor, so a class initialiser that runs at mod-init time would cache
      * a {@code null} Minecraft/Options and NPE on the first input poll.
      */
+
+    private static KeyMapping createMetaKeyMapping(String description, int keyCode, KeyMapping.Category category, boolean isCtrl) {
+        String modEnum = isCtrl ? "CONTROL" : "ALT";
+        for (String pkg : new String[]{"net.neoforged.neoforge.client.settings", "net.minecraftforge.client.settings"}) {
+            try {
+                Class<?> iface = Class.forName(pkg + ".IKeyConflictContext");
+                Class<?> ctxCls = Class.forName(pkg + ".KeyConflictContext");
+                Class<?> modCls = Class.forName(pkg + ".KeyModifier");
+                Object universal = Enum.valueOf((Class<Enum>) ctxCls, "UNIVERSAL");
+                Object modifier = Enum.valueOf((Class<Enum>) modCls, modEnum);
+                var ctor = KeyMapping.class.getConstructor(
+                        String.class, iface, modCls, InputConstants.Type.class, int.class, KeyMapping.Category.class);
+                return ctor.newInstance(description, universal, modifier, InputConstants.Type.KEYSYM, keyCode, category);
+            } catch (Throwable ignored) {
+            }
+        }
+        final String prefix = isCtrl ? "Ctrl + " : "Alt + ";
+        return new KeyMapping(description, InputConstants.Type.KEYSYM, keyCode, category) {
+            @Override
+            public Component getTranslatedKeyMessage() {
+                return Component.literal(prefix).append(super.getTranslatedKeyMessage());
+            }
+        };
+    }
+
     private static Minecraft mc() {
         return Minecraft.getInstance();
     }
@@ -36,7 +62,7 @@ public class KeyBindings {
     private static Options options() {
         return Minecraft.getInstance().options;
     }
-    private static final KeyMapping keyBindEnable = new KeyMapping("key.parcool.Enable", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_P, CATEGORY);
+    private static final KeyMapping keyBindEnable = createMetaKeyMapping("key.parcool.Enable", GLFW.GLFW_KEY_P, CATEGORY, true);
 	private static final KeyMapping keyBindCrawl = new KeyMapping("key.parcool.Crawl", GLFW.GLFW_KEY_C, CATEGORY);
 	private static final KeyMapping keyBindGrabWall = new KeyMapping("key.parcool.ClingToCliff", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_RIGHT, CATEGORY);
 	private static final KeyMapping keyBindBreakfall = new KeyMapping("key.parcool.Breakfall", GLFW.GLFW_KEY_R, CATEGORY);
@@ -51,7 +77,7 @@ public class KeyBindings {
     private static final KeyMapping keyBindHideInBlock = new KeyMapping("key.parcool.HideInBlock", GLFW.GLFW_KEY_C, CATEGORY);
 	private static final KeyMapping keyBindHorizontalWallRun = new KeyMapping("key.parcool.HorizontalWallRun", GLFW.GLFW_KEY_R, CATEGORY);
 	private static final KeyMapping keyBindQuickTurn = new KeyMapping("key.parcool.QuickTurn", GLFW.GLFW_KEY_UNKNOWN, CATEGORY);
-	private static final KeyMapping keyBindOpenSettings = new KeyMapping("key.parcool.openSetting", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_P, CATEGORY);
+	private static final KeyMapping keyBindOpenSettings = createMetaKeyMapping("key.parcool.openSetting", GLFW.GLFW_KEY_P, CATEGORY, false);
 	private static final Vec3 forwardVector = new Vec3(0, 0, 1);
 
     /** All ParCool bindings, in registration order. */
@@ -86,17 +112,33 @@ public class KeyBindings {
      * combined with the raw physical key state. This keeps the upstream UX identical on both loaders.
      */
     private static boolean isMetaKeyDown(KeyMapping mapping, int modifier) {
+        if (mc().screen != null) return false;
         InputConstants.Key key = keyOf(mapping);
         if (key.getType() == InputConstants.Type.MOUSE) return false;
         if (!isPollableKeysym(key)) return false;
         Window window = mc().getWindow();
         boolean modifierDown = switch (modifier) {
-            case GLFW.GLFW_MOD_CONTROL -> InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_CONTROL);
-            case GLFW.GLFW_MOD_ALT -> InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_ALT);
+            case GLFW.GLFW_MOD_CONTROL -> System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac")
+                    ? InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_SUPER) || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_SUPER)
+                    : InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_CONTROL) || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_CONTROL);
+            case GLFW.GLFW_MOD_ALT -> InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_ALT) || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_ALT);
             default -> true;
         };
         if (!modifierDown) return false;
         return InputConstants.isKeyDown(window, key.getValue());
+    }
+
+
+    public static boolean isControlModifierDown() {
+        Window window = mc().getWindow();
+        return System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac")
+                ? InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_SUPER) || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_SUPER)
+                : InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_CONTROL) || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_CONTROL);
+    }
+
+    public static boolean isAltModifierDown() {
+        Window window = mc().getWindow();
+        return InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_ALT) || InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_ALT);
     }
 
     /** Ctrl + the enable binding. */
@@ -142,6 +184,7 @@ public class KeyBindings {
     }
 
     public static boolean isDown(KeyMapping mapping) {
+        if (mc().screen != null) return false;
         InputConstants.Key key = keyOf(mapping);
         Window window = mc().getWindow();
         return switch (key.getType()) {
@@ -165,7 +208,7 @@ public class KeyBindings {
 	public static Boolean isKeyJumpDown() {
 		return mc().player != null
 				&& mc().player.input != null
-				&& mc().player.input.keyPresses.jump();
+				&& (mc().player.input.keyPresses.jump() || isDown(options().keyJump));
 	}
 
 	public static KeyMapping getKeySneak() {

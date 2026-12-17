@@ -1,6 +1,8 @@
 package com.alrex.parcool.platform;
 
 import dev.architectury.networking.NetworkManager;
+import dev.architectury.platform.Platform;
+import dev.architectury.utils.Env;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -40,12 +42,19 @@ public class FabricParCoolNetwork implements ParCoolNetwork {
         // bookkeeping that the id-based send below depends on. Architectury's own id overload erases
         // the payload type to BufCustomPacketPayload, so the message is decoded here instead - the
         // payload codecs declare ByteBuf as their supertype, so the encoded bytes are unchanged.
+        if (clientbound && Platform.getEnvironment() == Env.SERVER) {
+            NetworkManager.registerS2CPayloadType(wireId);
+            return;
+        }
         @SuppressWarnings({"unchecked", "rawtypes"})
         StreamCodec<? super RegistryFriendlyByteBuf, T> erased = (StreamCodec) codec;
         NetworkManager.registerReceiver(
                 clientbound ? NetworkManager.Side.S2C : NetworkManager.Side.C2S,
                 wireId,
-                (buf, context) -> context.queue(() -> handler.accept(erased.decode((RegistryFriendlyByteBuf) buf), context))
+                (buf, context) -> {
+                    T payload = erased.decode((RegistryFriendlyByteBuf) buf);
+                    context.queue(() -> handler.accept(payload, context));
+                }
         );
     }
 

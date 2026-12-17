@@ -55,7 +55,10 @@ public class NeoForgeParCoolNetwork implements ParCoolNetwork {
         NetworkManager.registerReceiver(
                 clientbound ? NetworkManager.Side.S2C : NetworkManager.Side.C2S,
                 wireId,
-                (buf, context) -> context.queue(() -> handler.accept(erased.decode((RegistryFriendlyByteBuf) buf), context))
+                (buf, context) -> {
+                    T payload = erased.decode((RegistryFriendlyByteBuf) buf);
+                    context.queue(() -> handler.accept(payload, context));
+                }
         );
     }
 

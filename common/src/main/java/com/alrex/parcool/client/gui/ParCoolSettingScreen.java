@@ -60,7 +60,7 @@ public abstract class ParCoolSettingScreen extends Screen {
         int topBarItemWidth = (int) (1.2 * Arrays.stream(screenList).map(it -> font.width(it.title)).max(Integer::compareTo).orElse(0));
         // Clamped so the leftmost tab cannot be pushed off a narrow window: the bar is right-aligned, and
         // on a window narrower than the bar used to start at a negative x.
-        topBarOffsetX = Math.max(0, width - topBarItemWidth * screenList.length);
+        topBarOffsetX = width - topBarItemWidth * screenList.length;
 		graphics.fillGradient(0, 0, this.width, topBarHeight, color.getTopBar1(), color.getTopBar2());
         renderSubHeaderAndFooter(graphics, screenList[currentScreen].title, isDownScrollable(), topBarHeight);
         renderContents(graphics, mouseX, mouseY, p_230430_4_, topBarHeight + font.lineHeight * 2, font.lineHeight * 2);

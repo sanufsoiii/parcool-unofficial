@@ -79,7 +79,6 @@ public class FastRun extends Action {
 		return (!EntityUtil.isInWaterOrBubble(player)
 				&& player.getVehicle() == null
 				&& !player.isFallFlying()
-				&& !player.getAbilities().flying
 				&& player.isSprinting()
 				&& !player.isVisuallyCrawling()
 				&& !player.isSwimming()
