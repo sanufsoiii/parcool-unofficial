@@ -7,12 +7,72 @@ import com.alrex.parcool.common.data.Parkourability;
 import com.alrex.parcool.common.data.ReadonlyStamina;
 import com.alrex.parcool.config.ParCoolConfig;
 import com.alrex.parcool.utilities.MathUtil;
+import java.lang.reflect.Field;
 import net.minecraft.client.Minecraft;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 
 public class LightStaminaHUD {
+
+	private static Field cachedRightHeightField = null;
+	private static boolean rightHeightFieldChecked = false;
+
+	private static Field findRightHeightField(Object gui) {
+		if (!rightHeightFieldChecked) {
+			rightHeightFieldChecked = true;
+			for (Class<?> c = gui.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+				try {
+					Field f = c.getField("rightHeight");
+					if (f.getType() == int.class) {
+						cachedRightHeightField = f;
+						break;
+					}
+				} catch (NoSuchFieldException ignored) {
+				}
+			}
+		}
+		return cachedRightHeightField;
+	}
+
+	private static int parcool$getRightHeight(LocalPlayer player) {
+		Object gui = Minecraft.getInstance().gui;
+		Field f = findRightHeightField(gui);
+		if (f != null) {
+			try {
+				int val = f.getInt(gui);
+				if (val > 0) {
+					return val;
+				}
+			} catch (IllegalAccessException ignored) {
+			}
+		}
+		int rightHeight = VANILLA_RIGHT_COLUMN_HEIGHT;
+		if (player.getVehicle() instanceof LivingEntity mount && mount.showVehicleHealth()) {
+			int hearts = (int) Math.ceil(mount.getMaxHealth() / 2.0f);
+			int rows = Math.min((hearts + 9) / 10, 3);
+			if (rows > 1) {
+				rightHeight += (rows - 1) * 10;
+			}
+		}
+		if (player.getAirSupply() < player.getMaxAirSupply() || player.isEyeInFluid(FluidTags.WATER)) {
+			rightHeight += 10;
+		}
+		return rightHeight;
+	}
+
+	private static void parcool$incrementRightHeight() {
+		Object gui = Minecraft.getInstance().gui;
+		Field f = findRightHeightField(gui);
+		if (f != null) {
+			try {
+				f.setInt(gui, f.getInt(gui) + 10);
+			} catch (IllegalAccessException ignored) {
+			}
+		}
+	}
 
 	/** See the note on {@code baseY} in {@link #render}. */
 	public static final int VANILLA_RIGHT_COLUMN_HEIGHT = 49;
@@ -105,7 +165,7 @@ public class LightStaminaHUD {
 		// observable any more. VANILLA_RIGHT_COLUMN_HEIGHT is the vanilla right-column height for a
 		// player with the default HUD (air + armour + health + food rows) and has been checked in a
 		// world on both loaders.
-		int baseY = height - VANILLA_RIGHT_COLUMN_HEIGHT + ParCoolConfig.Client.Integers.VerticalOffsetOfLightStaminaHUD.get();
+		int baseY = height - parcool$getRightHeight(player) + ParCoolConfig.Client.Integers.VerticalOffsetOfLightStaminaHUD.get();
 		for (int i = 0; i < 10; i++) {
 			int x = baseX - i * 8 - 9;
 			int offsetY = 0;
@@ -150,5 +210,6 @@ public class LightStaminaHUD {
 			// 1.21.1 code bound by hand are now picked by that RenderType.
 			graphics.blit(RenderType::guiTextured, StaminaHUD.STAMINA, x, baseY + offsetY, textureX, 119f, 9, 9, 128, 128);
 		}
+		parcool$incrementRightHeight();
 	}
 }
