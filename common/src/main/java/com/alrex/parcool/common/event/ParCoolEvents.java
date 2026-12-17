@@ -79,7 +79,7 @@ public final class ParCoolEvents {
 
         // Was: ServerAboutToStartEvent / ServerStoppingEvent -> Limitations
         // (NetworkRegistries#setServer replaces PacketDistributor's implicit server handle)
-        LifecycleEvent.SERVER_STARTING.register(server -> {
+        LifecycleEvent.SERVER_BEFORE_START.register(server -> {
             NetworkRegistries.setServer(server);
             Limitations.init(server);
         });
