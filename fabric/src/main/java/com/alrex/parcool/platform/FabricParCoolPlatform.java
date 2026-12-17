@@ -97,4 +97,9 @@ public class FabricParCoolPlatform implements ParCoolPlatform {
     public void restoreVanillaBindings() {
         FabricClientKeyBindingHelper.restoreVanillaBindings();
     }
+
+    @Override
+    public boolean hasSingleKeyMappingTable() {
+        return true;
+    }
 }
