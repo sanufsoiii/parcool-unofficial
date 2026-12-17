@@ -41,6 +41,7 @@ public class Items {
 
     public static final RegistrySupplier<Item> WOODEN_ZIPLINE_HOOK = ITEMS.register("wooden_zipline_hook", () -> new BlockItem(Blocks.WOODEN_ZIPLINE_HOOK.get(), blockItemProperties("wooden_zipline_hook")));
     public static final RegistrySupplier<Item> IRON_ZIPLINE_HOOK = ITEMS.register("iron_zipline_hook", () -> new BlockItem(Blocks.IRON_ZIPLINE_HOOK.get(), blockItemProperties("iron_zipline_hook")));
+    public static final RegistrySupplier<Item> PARCOOL_GUIDE = ITEMS.register("parcool_guide", () -> new Item(properties("parcool_guide").stacksTo(1)));
     public static final RegistrySupplier<Item> ZIPLINE_ROPE = ITEMS.register("zipline_rope", () -> new ZiplineRopeItem(properties("zipline_rope")));
 
 	public static void registerAll() {
