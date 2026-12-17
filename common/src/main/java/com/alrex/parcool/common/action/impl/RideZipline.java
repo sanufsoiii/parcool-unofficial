@@ -3,7 +3,6 @@ package com.alrex.parcool.common.action.impl;
 import com.alrex.parcool.client.animation.impl.RideZiplineAnimator;
 import com.alrex.parcool.client.input.KeyBindings;
 import com.alrex.parcool.client.input.KeyRecorder;
-import com.alrex.parcool.client.sound.ZiplineRideSound;
 import com.alrex.parcool.common.action.Action;
 import com.alrex.parcool.common.action.BehaviorEnforcer;
 import com.alrex.parcool.common.action.StaminaConsumeTiming;
@@ -98,9 +97,10 @@ public class RideZipline extends Action {
 
     @Override
     public void onStartInLocalClient(Player player, Parkourability parkourability, ByteBuffer startData) {
-        if (ridingZipline != null) {
-            rideNewZipline(ridingZipline, player.position(), player.getDeltaMovement());
+        if (ridingZipline == null) {
+            return;
         }
+        rideNewZipline(ridingZipline, player.position(), player.getDeltaMovement());
         player.setSprinting(false);
 
         parkourability.getBehaviorEnforcer().setMarkerEnforceMovePoint(
@@ -115,9 +115,6 @@ public class RideZipline extends Action {
         if (animation != null) {
             animation.setAnimator(RideZiplineAnimator.class);
         }
-        // Last, and unconditionally: the sound must never be able to keep the ride itself from
-        // starting. Started after rideNewZipline so the loop gets the real entry speed.
-        ZiplineRideSound.start(player, speed);
     }
 
     @Override
@@ -164,7 +161,6 @@ public class RideZipline extends Action {
         currentT = (float) zipline.getMovedPositionByParameterApproximately(currentT, (float) speed);
         acceleration = speed - oldSpeed;
         currentPos = zipline.getMidPoint(currentT);
-        ZiplineRideSound.update(speed);
     }
 
     private void rideNewZipline(ZiplineRopeEntity ziplineRopeEntity, Vec3 position, Vec3 deltaMovement) {
@@ -219,7 +215,6 @@ public class RideZipline extends Action {
 
     @Override
     public void onStopInLocalClient(Player player) {
-        ZiplineRideSound.stop();
         if (ridingZipline != null) {
             player.setDeltaMovement(
                     getDeltaMovement(ridingZipline.getZipline(), speed, currentT)

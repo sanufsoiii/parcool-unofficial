@@ -11,4 +11,5 @@ import com.mojang.blaze3d.platform.InputConstants;
  */
 public interface IKeyMappingDuck {
     InputConstants.Key parcool$getKey();
+    void parcool$incrementClickCount();
 }
