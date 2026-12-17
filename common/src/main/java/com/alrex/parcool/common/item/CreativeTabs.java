@@ -16,7 +16,7 @@ import java.util.Arrays;
 public class CreativeTabs {
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(ParCool.MOD_ID, Registries.CREATIVE_MODE_TAB);
     public static final RegistrySupplier<CreativeModeTab> ITEMS = TABS.register("items", () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
-            .icon(() -> new ItemStack(Items.IRON_ZIPLINE_HOOK.get()))
+            .icon(() -> new ItemStack(Items.PARCOOL_GUIDE.get()))
             .title(Component.translatable("itemGroup.ParCool"))
             .hideTitle()
             .displayItems((params, output) -> {

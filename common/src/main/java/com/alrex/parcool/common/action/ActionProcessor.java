@@ -184,20 +184,6 @@ public class ActionProcessor {
 					+ "an action was stuck reporting isWorking. This is the 'parkour is dead' freeze.", expired);
 		}
 
-		if (parkourability.limitationIsNotSynced()) {
-			int missing = parkourability.addLimitationMissingTick(WATCHDOG_INTERVAL);
-			if (missing >= LIMITATION_MISSING_WARN_TICK) {
-				parkourability.setLimitationMissingTick(0);
-				ParCool.LOGGER.warn("[parcool] the server limitation snapshot has been missing for {}s, so no action "
-								+ "can start. Asking the server again (ParCoolIsActive={}).",
-						LIMITATION_MISSING_WARN_TICK / 20,
-						parkourability.getClientInfo().get(ParCoolConfig.Client.Booleans.ParCoolIsActive));
-				parkourability.trySyncLimitation(player);
-			}
-		} else if (parkourability.getLimitationMissingTick() != 0) {
-			parkourability.setLimitationMissingTick(0);
-			ParCool.LOGGER.info("[parcool] server limitation snapshot is in sync again");
-		}
 	}
 
 	private void onTick$doPreprocess() {
@@ -208,32 +194,18 @@ public class ActionProcessor {
 	}
 
 	private void onTick$checkLimitationSynchronization(Player player, Parkourability parkourability) {
-		if (!parkourability.limitationIsNotSynced()) {
-			// Upstream never reset the counter, so the five attempts were spent once and one dropped
-			// packet disabled every action until the player respawned. A snapshot that arrives proves
-			// the connection is healthy, so the budget starts over.
-			parkourability.resetSynchronizeTrialCount();
-			return;
-		}
-		if (player.tickCount <= 127 || player.tickCount % 256 != 0) return;
-		{
+		if (player.tickCount > 127 && player.tickCount % 256 == 0 && parkourability.limitationIsNotSynced()) {
 			int trialCount = parkourability.getSynchronizeTrialCount();
 			if (trialCount < 5) {
 				parkourability.trySyncLimitation(player);
 				if (ParCoolConfig.Client.Booleans.ShowAutoResynchronizationNotification.get()) {
 					player.displayClientMessage(Component.translatable("parcool.message.error.limitation.not_synced"), false);
 				}
-				ParCool.LOGGER.warn( "Detected ParCool Limitation is not synced. Sending synchronization request...");
-			} else if (trialCount >= Parkourability.MAX_SYNCHRONIZE_TRIAL_COUNT) {
-				// The counter saturates at MAX_SYNCHRONIZE_TRIAL_COUNT, so the one-shot failure message
-				// below is posted once and the retry loop after it is the only thing that keeps running.
-				parkourability.resetSynchronizeTrialCount();
+				ParCool.LOGGER.warn("Detected ParCool Limitation is not synced. Sending synchronization request...");
+			} else if (trialCount == 5) {
+				parkourability.incrementSynchronizeTrialCount();
 				player.displayClientMessage(Component.translatable("parcool.message.error.limitation.fail_sync").withStyle(ChatFormatting.DARK_RED), false);
-				ParCool.LOGGER.error( "Failed to synchronize ParCool Limitation. There may be problems about server connection. Please report to the developer after checking connection");
-			} else {
-				// Upstream stopped here for good. Keep asking; onTick$watchdog asks again every 10 s.
-				ParCool.LOGGER.debug("ParCool Limitation is still not synced after {} attempt(s), retrying", trialCount);
-				parkourability.trySyncLimitation(player);
+				ParCool.LOGGER.error("Failed to synchronize ParCool Limitation. There may be problems about server connection. Please report to the developer after checking connection");
 			}
 		}
 	}

@@ -1,42 +1,34 @@
 package com.alrex.parcool.platform;
 
-import dev.architectury.networking.NetworkChannel;
 import dev.architectury.networking.NetworkManager;
-import java.util.function.BiConsumer;
-import net.minecraft.network.FriendlyByteBuf;
+import dev.architectury.platform.Platform;
+import dev.architectury.utils.Env;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.entity.player.Player;
+
 import java.util.HashSet;
 import java.util.Set;
-
-import java.nio.charset.StandardCharsets;
-import java.util.UUID;
+import java.util.function.BiConsumer;
 
 /**
- * Fabric network plumbing, built on {@link NetworkChannel}.
- *
- * <p>The raw {@code NetworkManager.registerReceiver} path is unusable on architectury-fabric 13.0.11
- * (it throws {@code AbstractMethodError} for {@code registerS2C}), while {@code NetworkChannel} works
- * because on Fabric a payload type is registered once and serves both directions. The channel derives
- * its own per-class ids, so {@code common}'s direction-specific {@code wireId} is ignored here and
- * sending goes through the channel, which knows those ids.
+ * Native Fabric networking implementation for 1.20.5-1.21.1.
+ * Registers C2S and S2C payload types and receivers independently so bidirectional payloads
+ * (ActionStatePayload, ClientInformationPayload, StaminaPayload) execute the direction-correct
+ * handler on each side and S2C-only payloads never register C2S receivers on the server.
  */
 public class FabricParCoolNetwork implements ParCoolNetwork {
 
-    private static final ResourceLocation CHANNEL_ID =
-            new ResourceLocation("parcool", "main");
-    private static final NetworkChannel CHANNEL =
-            NetworkChannel.create(CHANNEL_ID);
+    private final Set<ResourceLocation> registeredC2S = new HashSet<>();
+    private final Set<ResourceLocation> registeredS2C = new HashSet<>();
 
-    /**
-     * {@code common} asks for a registration per direction, but a Fabric payload type is registered
-     * once for both, so only the first request per payload class is honoured.
-     */
-    private final Set<Class<?>> registered = new HashSet<>();
-
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     public <T extends CustomPacketPayload> void register(
             Class<T> payloadClass,
@@ -45,34 +37,64 @@ public class FabricParCoolNetwork implements ParCoolNetwork {
             StreamCodec<?, T> codec,
             boolean clientbound,
             BiConsumer<T, NetworkManager.PacketContext> handler) {
-        if (!this.registered.add(payloadClass)) return;
-        StreamCodec<Object, T> typed = (StreamCodec<Object, T>) codec;
-        CHANNEL.register(
-                payloadClass,
-                (payload, buffer) -> typed.encode((FriendlyByteBuf) buffer, payload),
-                buffer -> typed.decode((FriendlyByteBuf) buffer),
-                (payload, context) -> context.get().queue(() -> handler.accept(payload, context.get()))
-        );
-        String hash = UUID.nameUUIDFromBytes(payloadClass.getName().getBytes(StandardCharsets.UTF_8)).toString().replace("-", "");
-        ResourceLocation packetId = new ResourceLocation("parcool", "main/" + hash);
-        NetworkManager.registerS2CPayloadType(packetId);
+        StreamCodec<RegistryFriendlyByteBuf, T> typedCodec = (StreamCodec) codec;
+        if (clientbound) {
+            if (registeredS2C.add(type.id())) {
+                PayloadTypeRegistry.playS2C().register(type, typedCodec);
+            }
+            if (Platform.getEnvironment() == Env.CLIENT) {
+                FabricParCoolClientNetwork.registerS2C(type, handler);
+            }
+        } else {
+            if (registeredC2S.add(type.id())) {
+                PayloadTypeRegistry.playC2S().register(type, typedCodec);
+            }
+            ServerPlayNetworking.registerGlobalReceiver(type, (payload, ctx) -> {
+                NetworkManager.PacketContext packetContext = new NetworkManager.PacketContext() {
+                    @Override
+                    public Player getPlayer() {
+                        return ctx.player();
+                    }
+
+                    @Override
+                    public void queue(Runnable runnable) {
+                        ctx.player().getServer().execute(runnable);
+                    }
+
+                    @Override
+                    public Env getEnvironment() {
+                        return Env.SERVER;
+                    }
+
+                    @Override
+                    public RegistryAccess registryAccess() {
+                        return ctx.player().registryAccess();
+                    }
+                };
+                ctx.player().getServer().execute(() -> handler.accept(payload, packetContext));
+            });
+        }
     }
 
     @Override
     public <T extends CustomPacketPayload> void sendToServer(
             T payload, ResourceLocation wireId, StreamCodec<?, T> codec) {
-        CHANNEL.sendToServer(payload);
+        if (Platform.getEnvironment() == Env.CLIENT) {
+            FabricParCoolClientNetwork.sendToServer(payload);
+        }
     }
 
     @Override
     public <T extends CustomPacketPayload> void sendToPlayer(
             ServerPlayer player, T payload, ResourceLocation wireId, StreamCodec<?, T> codec) {
-        CHANNEL.sendToPlayer(player, payload);
+        ServerPlayNetworking.send(player, payload);
     }
 
     @Override
     public <T extends CustomPacketPayload> void sendToPlayers(
             Iterable<ServerPlayer> players, T payload, ResourceLocation wireId, StreamCodec<?, T> codec) {
-        CHANNEL.sendToPlayers(players, payload);
+        for (ServerPlayer player : players) {
+            ServerPlayNetworking.send(player, payload);
+        }
     }
 }
