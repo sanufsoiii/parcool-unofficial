@@ -55,7 +55,7 @@ public abstract class ParCoolSettingScreen extends Screen {
         // Clamped so the leftmost tab cannot be pushed off a narrow window: the bar is right-aligned, and
         // on a window narrower than the bar this used to start at a negative x, which made the tabs
         // unclickable.
-        int topBarOffsetX = Math.max(0, width - topBarItemWidth * screenList.length);
+        int topBarOffsetX = width - topBarItemWidth * screenList.length;
 		graphics.fillGradient(0, 0, this.width, topBarHeight, color.getTopBar1(), color.getTopBar2());
         renderSubHeaderAndFooter(graphics, screenList[currentScreen].title, isDownScrollable(), topBarHeight);
         renderContents(graphics, mouseX, mouseY, p_230430_4_, topBarHeight + font.lineHeight * 2, font.lineHeight * 2);

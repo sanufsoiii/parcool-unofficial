@@ -26,18 +26,6 @@ import java.nio.ByteBuffer;
 
 public class Slide extends Action {
     private static final BehaviorEnforcer.ID ID_JUMP_CANCEL = BehaviorEnforcer.newID();
-	/**
-	 * Minimum horizontal momentum, in blocks per tick, for a slide to start.
-	 *
-	 * <p>The fast-run gate alone is not enough: vanilla keeps the sprint flag set for as long as the
-	 * sprint key is held, even after the player lets go of forward, so {@code getDashTick()} keeps
-	 * counting while the player stands still. Because {@code Crawl} sits earlier in
-	 * {@link com.alrex.parcool.common.action.Actions#ACTION_REGISTRIES}, pressing C on the spot makes
-	 * {@code Crawl} start in the same tick and the slide gate then sees both "C pressed" and
-	 * "crawling" - launching the player out of a standstill. Requiring real horizontal speed leaves
-	 * the input to Crawl, which is what standing still should do.
-	 */
-	private static final double MIN_SLIDE_SPEED = 0.05;
 	private Vec3 slidingVec = null;
 
 	@Override
@@ -51,7 +39,6 @@ public class Slide extends Action {
 				&& parkourability.get(Crawl.class).isDoing()
 				&& !player.isInWaterOrBubble()
 				&& parkourability.get(FastRun.class).getDashTick(parkourability.getAdditionalProperties()) > 5
-				&& player.getDeltaMovement().horizontalDistance() > MIN_SLIDE_SPEED
 		);
 	}
 
